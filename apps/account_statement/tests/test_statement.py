@@ -11,7 +11,8 @@ from apps.account_statement.models import OperationNumber
 from apps.accounts.models import Role, User
 from apps.branches.models import Branch
 from apps.catalog.models import Product, Unit
-from apps.payments.models import Currency, Customer, Payment, PaymentMethod
+from apps.currency.models import Currency
+from apps.payments.models import Customer, Payment, PaymentMethod
 from apps.sales.models import Sale, SaleItem
 
 
