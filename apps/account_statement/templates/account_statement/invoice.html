@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Faktura {{ sale.number }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #111; line-height: 1.4; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .title { font-size: 16pt; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+  .subtitle { font-size: 8pt; color: #555; }
+  .company { font-weight: bold; font-size: 11pt; }
+  .meta { display: flex; gap: 24px; margin-bottom: 16px; font-size: 8.5pt; }
+  .meta div { flex: 1; }
+  .meta .label { font-size: 7pt; text-transform: uppercase; color: #666; letter-spacing: 1px; }
+  .meta .value { font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th { background: #f2f2f2; border: 0.5pt solid #ccc; padding: 5px 6px; font-size: 7.5pt; text-transform: uppercase; color: #444; text-align: left; }
+  td { border: 0.5pt solid #ccc; padding: 5px 6px; font-size: 8pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .totals { margin-top: 12px; display: flex; justify-content: flex-end; }
+  .totals table { width: auto; }
+  .totals td { border: none; padding: 3px 10px; font-size: 8.5pt; }
+  .totals .label { color: #666; }
+  .totals .grand { font-weight: bold; font-size: 10pt; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; }
+  .footer { margin-top: 20px; font-size: 7.5pt; color: #666; border-top: 0.5pt solid #ccc; padding-top: 6px; }
+  .seller { font-size: 8pt; }
+  .items-header { background: #e8e8e8; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="company">SEVENTO ERP</div>
+      <div class="subtitle">Aktsiverka — mijozlar hisob-kitobi solishtirishi</div>
+    </div>
+    <div class="text-right">
+      <div class="title">FAKTURA (PRIMESHENIYA)</div>
+      <div class="subtitle">Raqam: <strong>{{ sale.number }}</strong></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div>
+      <div class="label">Mijoz</div>
+      <div class="value">{{ sale.customer_name or "Mijoz ko'rsatilmagan" }}</div>
+    </div>
+    <div>
+      <div class="label">Filial</div>
+      <div class="value">{{ sale.branch_name }}</div>
+    </div>
+    <div>
+      <div class="label">Sana va vaqt</div>
+      <div class="value">{{ sale.completed_at }}</div>
+    </div>
+    <div>
+      <div class="label">Valyuta</div>
+      <div class="value">{{ sale.currency_code }}</div>
+    </div>
+    <div>
+      <div class="label">Sotuvchi (xodim)</div>
+      <div class="value">{{ sale.seller_name }}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr class="items-header">
+        <th style="width:6px;">№</th>
+        <th>Tovar (nom / artikul)</th>
+        <th class="text-center" style="width:10%;">Birlik</th>
+        <th class="text-right" style="width:12%;">Miqdor</th>
+        <th class="text-right" style="width:15%;">Birlik narxi</th>
+        <th class="text-right" style="width:14%;">Chegirma</th>
+        <th class="text-right" style="width:15%;">Jami</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in sale.items %}
+      <tr>
+        <td class="text-center">{{ item.position }}</td>
+        <td>{{ item.product_name }}<br><span style="font-size:7pt;color:#666">{{ item.product_sku }}</span></td>
+        <td class="text-center">{{ item.unit_code }}</td>
+        <td class="text-right">{{ item.quantity }}</td>
+        <td class="text-right">{{ item.unit_price }}</td>
+        <td class="text-right">{{ item.discount_amount }}</td>
+        <td class="text-right font-medium">{{ item.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totals">
+    <table>
+      <tr><td class="label">Asosiy summa</td><td class="text-right">{{ sale.subtotal }}</td></tr>
+      <tr><td class="label">Chegirma jami</td><td class="text-right">{{ sale.discount_total }}</td></tr>
+      <tr><td class="label grand">Yakuniy summa</td><td class="text-right grand">{{ sale.total }}</td></tr>
+      <tr><td class="label">To'langan</td><td class="text-right">{{ sale.paid_total }}</td></tr>
+      <tr><td class="label">Qarz</td><td class="text-right">{{ sale.debt_amount }}</td></tr>
+    </table>
+  </div>
+
+  <div class="footer">
+    {{ sale.note or '' }}
+    <br>
+    Bu faktura Sevento tizimida avtomatik shakllantirilgan. Narxlar va miqdorlar operatsiya qilingan vaqtning qiymatiga bog'liq (tarixiy).
+  </div>
+</body>
+</html>

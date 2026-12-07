@@ -1,0 +1,121 @@
+"""Aktsiverka hisoblash va raqam generatsiyasi testlari."""
+
+from decimal import Decimal
+from datetime import date, timedelta
+
+import pytest
+from django.utils import timezone
+
+from apps.payments.models import Customer, Payment, PaymentMethod, Currency
+from apps.branches.models import Branch
+from apps.sales.models import Sale, SaleItem
+from apps.catalog.models import Product, Unit
+from apps.accounts.models import User, Role
+
+from apps.account_statement import services
+from apps.account_statement.models import OperationNumber
+
+
+@pytest.fixture
+def branch(db):
+    return Branch.objects.create(code="T1", name="Toshkent-1", type="shop")
+
+
+@pytest.fixture
+def currency(db):
+    return Currency.objects.create(code="UZS", name="So'm", decimal_places=0, rate_to_base=1)
+
+
+@pytest.fixture
+def customer(db, branch):
+    return Customer.objects.create(
+        name="Test Mijoz",
+        phone="+998901234567",
+        primary_branch=branch,
+    )
+
+
+@pytest.fixture
+def user(db, branch):
+    role = Role.objects.create(code="test_role", name="Test")
+    return User.objects.create_user(
+        username="testuser", full_name="Test User", role=role, password="pass"
+    )
+
+
+@pytest.fixture
+def product(db, branch, currency):
+    unit = Unit.objects.create(code="dona", name="Dona", decimal_places=0)
+    return Product.objects.create(
+        sku="P-001", name="Test Tovar", unit=unit, currency=currency
+    )
+
+
+def test_operation_number_unique_and_sequential(db):
+    """Raqamlar takrorlanmasligi va ketma-ketligi."""
+    n1 = OperationNumber.next_number("PR")
+    n2 = OperationNumber.next_number("PR")
+    n3 = OperationNumber.next_number("PAY")
+    assert n1 == f"{timezone.localdate().year}-000001" or n1.endswith("-000001")
+    assert n2.endswith("-000002")
+    assert n3.endswith("-000001")
+    assert n1 != n2 != n3
+
+
+def test_compute_statement_formula(db, customer, branch, currency, product, user):
+    """Yakuniy qoldiq = boshlang'ich + olgan - to'langan - qaytarilgan."""
+    today = timezone.localdate()
+    from_dt = today - timedelta(days=2)
+    to_dt = today
+
+    # Sotuv +100 000
+    sale = Sale.objects.create(
+        number="S-TEST-1",
+        branch=branch,
+        seller=user,
+        customer=customer,
+        status=Sale.Status.COMPLETED,
+        currency=currency,
+        rate_to_base=1,
+        subtotal=Decimal("100000"),
+        discount_total=Decimal("0"),
+        total=Decimal("100000"),
+        total_base=Decimal("100000"),
+        paid_total=Decimal("0"),
+        debt_amount=Decimal("100000"),
+        completed_at=timezone.now(),
+    )
+    SaleItem.objects.create(
+        sale=sale,
+        product=product,
+        position=1,
+        quantity=Decimal("10"),
+        unit_price=Decimal("10000"),
+        discount_amount=Decimal("0"),
+        line_total=Decimal("100000"),
+    )
+
+    # To'lov -40 000
+    method = PaymentMethod.objects.create(code="cash", name="Naqd", is_cash=True)
+    Payment.objects.create(
+        number="PAY-TEST-1",
+        branch=branch,
+        method=method,
+        customer=customer,
+        kind="payment",
+        direction="in",
+        currency=currency,
+        rate_to_base=1,
+        amount=Decimal("40000"),
+        amount_base=Decimal("40000"),
+        status=Payment.Status.COMPLETED,
+        received_by=user,
+        received_at=timezone.now(),
+    )
+
+    totals = services.compute_statement(customer, branch.id, from_dt, to_dt)
+    assert totals.opening_balance == Decimal("0")
+    assert totals.total_sales == Decimal("100000")
+    assert totals.total_payments == Decimal("40000")
+    assert totals.total_returns == Decimal("0")
+    assert totals.closing_balance == Decimal("60000")  # 0 + 100000 - 40000 - 0
