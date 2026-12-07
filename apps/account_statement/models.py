@@ -47,11 +47,7 @@ class OperationNumber(TimeStampedModel):
         """Ketma-ket raqamni ayirib olish (parallel-xavfli)."""
         year = timezone.localdate().year
         with models.transaction.atomic():
-            row = (
-                cls.objects.select_for_update()
-                .filter(prefix=prefix, year=year)
-                .first()
-            )
+            row = cls.objects.select_for_update().filter(prefix=prefix, year=year).first()
             if row is None:
                 row = cls.objects.create(prefix=prefix, year=year, last_number=1)
                 return f"{prefix}-{year}-{str(1).zfill(6)}"

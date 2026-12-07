@@ -27,7 +27,6 @@ class CustomerCard:
     tin: str
     primary_branch_id: int | None
 
-
     primary_branch_name: str | None
     is_active: bool
     total_sales: Decimal
@@ -35,6 +34,7 @@ class CustomerCard:
     total_returns: Decimal
     outstanding_debt: Decimal
     debt_base: Decimal
+
 
 def customer_card(customer: Customer, branch_id: int | None = None) -> CustomerCard:
     """Mijoz kartochkasi: umumiy ko'rsatkiclar.
@@ -134,7 +134,8 @@ def customer_statement(
     ).aggregate(s=Coalesce(Sum("total_base"), Decimal(0), output_field=DecimalField()))["s"]
 
     total_payments = Payment.objects.filter(
-        qs_customer, status=Payment.Status.COMPLETED,
+        qs_customer,
+        status=Payment.Status.COMPLETED,
         received_at__date__gte=date_from,
         received_at__date__lte=date_to,
     ).aggregate(s=Coalesce(Sum("amount_base"), Decimal(0), output_field=DecimalField()))["s"]
@@ -191,7 +192,6 @@ class OperationRow:
 
 def customers_queryset():
     return Customer.objects.filter(is_active=True).order_by("name", "id")
-
 
 
 def customer_operations(

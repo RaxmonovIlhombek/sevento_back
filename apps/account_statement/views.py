@@ -167,9 +167,7 @@ class InvoiceViewSet(viewsets.ViewSet):
             "account_statement/invoice.html",
             {"sale": serializer.data, "base_url": self.request.build_absolute_uri("/")},
         )
-        pdf_bytes = HTML(
-            string=html, base_url=self.request.build_absolute_uri("/")
-        ).write_pdf()
+        pdf_bytes = HTML(string=html, base_url=self.request.build_absolute_uri("/")).write_pdf()
 
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = f'attachment; filename="faktura-{sale.number}.pdf"'

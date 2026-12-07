@@ -45,9 +45,7 @@ def user(db, branch):
 @pytest.fixture
 def product(db, branch, currency):
     unit = Unit.objects.create(code="dona", name="Dona", decimal_places=0)
-    return Product.objects.create(
-        sku="P-001", name="Test Tovar", unit=unit, currency=currency
-    )
+    return Product.objects.create(sku="P-001", name="Test Tovar", unit=unit, currency=currency)
 
 
 def test_operation_number_unique_and_sequential(db):
