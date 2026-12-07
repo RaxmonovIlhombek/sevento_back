@@ -1,19 +1,18 @@
 """Aktsiverka hisoblash va raqam generatsiyasi testlari."""
 
+from datetime import timedelta
 from decimal import Decimal
-from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
 
-from apps.payments.models import Customer, Payment, PaymentMethod, Currency
-from apps.branches.models import Branch
-from apps.sales.models import Sale, SaleItem
-from apps.catalog.models import Product, Unit
-from apps.accounts.models import User, Role
-
 from apps.account_statement import services
 from apps.account_statement.models import OperationNumber
+from apps.accounts.models import Role, User
+from apps.branches.models import Branch
+from apps.catalog.models import Product, Unit
+from apps.payments.models import Currency, Customer, Payment, PaymentMethod
+from apps.sales.models import Sale, SaleItem
 
 
 @pytest.fixture

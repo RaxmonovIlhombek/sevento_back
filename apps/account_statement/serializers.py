@@ -6,15 +6,9 @@ va Sale/SaleItem/SaleReturn modellarini JSON ga aylantiradi.
 
 from __future__ import annotations
 
-from decimal import Decimal
-from typing import Optional
-
 from rest_framework import serializers
 
-from apps.payments.models import Customer
-from apps.sales.models import Sale, SaleItem, SaleReturn, SaleReturnItem
-from apps.branches.models import Branch
-from apps.catalog.models import Product
+from apps.sales.models import Sale, SaleItem
 
 
 class CustomerCardSerializer(serializers.Serializer):

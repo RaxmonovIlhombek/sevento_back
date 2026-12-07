@@ -8,10 +8,10 @@ from __future__ import annotations
 from datetime import date
 
 from django.utils import timezone
-from rest_framework import viewsets, status
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from apps.payments.models import Customer
 
@@ -19,10 +19,10 @@ from . import services
 from .selectors import customers_queryset
 from .serializers import (
     CustomerCardSerializer,
-    StatementSerializer,
-    OperationSerializer,
-    InvoiceSerializer,
     CustomerStatementListSerializer,
+    InvoiceSerializer,
+    OperationSerializer,
+    StatementSerializer,
 )
 
 
@@ -95,7 +95,9 @@ class StatementViewSet(viewsets.ViewSet):
         branch_id = int(branch_id) if branch_id and branch_id.isdigit() else None
 
         if not customer_id:
-            return Response({"detail": "customer parametri majburiy"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "customer parametri majburiy"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         customer = Customer.objects.filter(pk=customer_id).first()
         if not customer:
@@ -117,7 +119,9 @@ class StatementViewSet(viewsets.ViewSet):
         branch_id = int(branch_id) if branch_id and branch_id.isdigit() else None
 
         if not customer_id:
-            return Response({"detail": "customer parametri majburiy"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "customer parametri majburiy"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         customer = Customer.objects.filter(pk=customer_id).first()
         if not customer:
@@ -155,15 +159,17 @@ class InvoiceViewSet(viewsets.ViewSet):
                 status=status.HTTP_501_NOT_IMPLEMENTED,
             )
 
-        from django.template.loader import render_to_string
         from django.http import HttpResponse
+        from django.template.loader import render_to_string
 
         serializer = InvoiceSerializer(sale)
         html = render_to_string(
             "account_statement/invoice.html",
-            {"sale": serializer.data, "base_url": request.build_absolute_uri("/")},
+            {"sale": serializer.data, "base_url": self.request.build_absolute_uri("/")},
         )
-        pdf_bytes = HTML(string=html, base_url=request.build_absolute_uri("/")).write_pdf()
+        pdf_bytes = HTML(
+            string=html, base_url=self.request.build_absolute_uri("/")
+        ).write_pdf()
 
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = f'attachment; filename="faktura-{sale.number}.pdf"'

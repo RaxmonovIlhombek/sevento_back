@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import OperationNumber, CustomerStatement
+from .models import CustomerStatement, OperationNumber
 
 
 @admin.register(OperationNumber)

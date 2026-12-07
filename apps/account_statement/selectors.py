@@ -9,15 +9,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 
-from django.db.models import Q, Sum, DecimalField, Value, CharField
+from django.db.models import DecimalField, Q, Sum
 from django.db.models.functions import Coalesce
 
 from apps.branches import selectors as branch_selectors
-from apps.payments.models import Customer, Payment, CustomerLedgerEntry, Debt
+from apps.payments.models import Customer, Debt, Payment
 from apps.sales.models import Sale, SaleReturn
-from apps.currency import selectors as currency_selectors
 
 
 @dataclass(frozen=True)
@@ -27,10 +25,10 @@ class CustomerCard:
     phone: str
     address: str
     tin: str
-    primary_branch_id: Optional[int]
+    primary_branch_id: int | None
 
 
-    primary_branch_name: Optional[str]
+    primary_branch_name: str | None
     is_active: bool
     total_sales: Decimal
     total_payments: Decimal
@@ -38,7 +36,7 @@ class CustomerCard:
     outstanding_debt: Decimal
     debt_base: Decimal
 
-def customer_card(customer: Customer, branch_id: Optional[int] = None) -> CustomerCard:
+def customer_card(customer: Customer, branch_id: int | None = None) -> CustomerCard:
     """Mijoz kartochkasi: umumiy ko'rsatkiclar.
 
     Hisoblash barcha filiallar bo'yicha (bo'sh branch_id) yoki bitta filial bo'yicha.
@@ -73,7 +71,6 @@ def customer_card(customer: Customer, branch_id: Optional[int] = None) -> Custom
         - Coalesce(Sum("returned_amount"), Decimal(0), output_field=DecimalField()),
     )["s"] or Decimal(0)
 
-    base_currency_code = currency_selectors.base_currency_code()
     debt_base = outstanding_debt  # oddiq: shu valyutada
 
     return CustomerCard(
@@ -93,7 +90,7 @@ def customer_card(customer: Customer, branch_id: Optional[int] = None) -> Custom
     )
 
 
-def _opening_balance(customer: Customer, branch_id: Optional[int], date_from: date) -> Decimal:
+def _opening_balance(customer: Customer, branch_id: int | None, date_from: date) -> Decimal:
     """Davr boshidagi qoldiq: date_from dan oldin barcha operatsiyalarning yig'indisi."""
     qs_customer = Q(customer=customer)
     if branch_id is not None:
@@ -116,7 +113,7 @@ def _opening_balance(customer: Customer, branch_id: Optional[int], date_from: da
 
 def customer_statement(
     customer: Customer,
-    branch_id: Optional[int],
+    branch_id: int | None,
     date_from: date,
     date_to: date,
 ) -> StatementTotals:
@@ -189,7 +186,7 @@ class OperationRow:
     credit: Decimal
     balance_after: Decimal
     document_type: str
-    document_id: Optional[int]
+    document_id: int | None
 
 
 def customers_queryset():
@@ -199,7 +196,7 @@ def customers_queryset():
 
 def customer_operations(
     customer: Customer,
-    branch_id: Optional[int],
+    branch_id: int | None,
     date_from: date,
     date_to: date,
 ) -> list[OperationRow]:
@@ -272,7 +269,10 @@ def customer_operations(
                 date=r.created_at.date(),
                 type="RETURN",
                 number=r.number,
-                info=f"Qaytarish: {r.reason or ''} · {r.created_by.full_name if r.created_by else ''}",
+                info=(
+                    f"Qaytarish: {r.reason or ''} · "
+                    f"{r.created_by.full_name if r.created_by else ''}"
+                ),
                 branch_id=r.branch_id,
                 branch_name=r.branch.name,
                 currency_code=r.currency.code,

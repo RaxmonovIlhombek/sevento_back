@@ -6,24 +6,23 @@ Barcha hisob-kitoblar backendda amalga oshiriladi. Frontend faqat natijalarni ko
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
-from typing import Optional
 
 from django.db import transaction
 
 from apps.payments.models import Customer
-from .models import OperationNumber
+
 from . import selectors
+from .models import OperationNumber
 
 
-def get_customer_card(customer: Customer, branch_id: Optional[int] = None):
+def get_customer_card(customer: Customer, branch_id: int | None = None):
     """Mijoz kartochkasi ma'lumotlarini qaytaradi."""
     return selectors.customer_card(customer, branch_id)
 
 
 def compute_statement(
     customer: Customer,
-    branch_id: Optional[int],
+    branch_id: int | None,
     date_from: date,
     date_to: date,
 ):
@@ -36,7 +35,7 @@ def compute_statement(
 
 def get_customer_operations(
     customer: Customer,
-    branch_id: Optional[int],
+    branch_id: int | None,
     date_from: date,
     date_to: date,
 ):
