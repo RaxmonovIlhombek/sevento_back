@@ -10,7 +10,7 @@ from apps.account_statement import services
 from apps.account_statement.models import OperationNumber
 from apps.accounts.models import Role, User
 from apps.branches.models import Branch
-from apps.catalog.models import Product, Unit
+from apps.catalog.models import PriceType, Product, Unit
 from apps.currency.models import Currency
 from apps.payments.models import Customer, Payment, PaymentMethod
 from apps.sales.models import Sale, SaleItem
@@ -24,6 +24,11 @@ def branch(db):
 @pytest.fixture
 def currency(db):
     return Currency.objects.get(code="UZS")
+
+
+@pytest.fixture
+def price_type(db):
+    return PriceType.objects.create(code="statement-test", name="Test", is_default=False)
 
 
 @pytest.fixture
@@ -62,7 +67,7 @@ def test_operation_number_unique_and_sequential(db):
     assert n1 != n2 != n3
 
 
-def test_compute_statement_formula(db, customer, branch, currency, product, user):
+def test_compute_statement_formula(db, customer, branch, currency, product, price_type, user):
     """Yakuniy qoldiq = boshlang'ich + olgan - to'langan - qaytarilgan."""
     today = timezone.localdate()
     from_dt = today - timedelta(days=2)
@@ -72,6 +77,7 @@ def test_compute_statement_formula(db, customer, branch, currency, product, user
         number="S-TEST-1",
         branch=branch,
         seller=user,
+        price_type=price_type,
         customer=customer,
         status=Sale.Status.COMPLETED,
         currency=currency,
@@ -80,6 +86,7 @@ def test_compute_statement_formula(db, customer, branch, currency, product, user
         discount_total=Decimal("0"),
         total=Decimal("100000"),
         total_base=Decimal("100000"),
+        cost_base=Decimal("50000"),
         paid_total=Decimal("0"),
         debt_amount=Decimal("100000"),
         completed_at=timezone.now(),
@@ -92,6 +99,7 @@ def test_compute_statement_formula(db, customer, branch, currency, product, user
         unit_price=Decimal("10000"),
         discount_amount=Decimal("0"),
         line_total=Decimal("100000"),
+        cost_base=Decimal("50000"),
     )
 
     method = PaymentMethod.objects.create(code="cash", name="Naqd", is_cash=True)
