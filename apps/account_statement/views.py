@@ -12,6 +12,7 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema
 
 from apps.payments.models import Customer
 
@@ -38,6 +39,8 @@ def _parse_date(value, fallback: date) -> date:
 
 
 class CustomerCardViewSet(viewsets.ViewSet):
+    serializer_class = CustomerStatementListSerializer
+    lookup_value_regex = r"\\d+"
     """Mijozlar ro'yxati va mijoz kartochkasi."""
 
     permission_classes = [IsAuthenticated]
@@ -65,6 +68,7 @@ class CustomerCardViewSet(viewsets.ViewSet):
         return Response(data)
 
     @action(detail=True, methods=["get"], url_path="card")
+    @extend_schema(responses=CustomerCardSerializer)
     def card(self, request, pk=None):
         """Mijoz kartochkasi (ism, telefon, manzil, filial, balanslar)."""
         branch_id = request.query_params.get("branch")
@@ -79,6 +83,7 @@ class CustomerCardViewSet(viewsets.ViewSet):
 
 
 class StatementViewSet(viewsets.ViewSet):
+    serializer_class = StatementSerializer
     """Aktsiverka hisoboti va operatsiyalar jadvali."""
 
     permission_classes = [IsAuthenticated]
@@ -107,6 +112,7 @@ class StatementViewSet(viewsets.ViewSet):
         return Response(StatementSerializer(totals).data)
 
     @action(detail=False, methods=["get"], url_path="operations")
+    @extend_schema(responses=OperationSerializer(many=True))
     def operations(self, request):
         """Barcha operatsiyalar xronologik jadvali."""
         customer_id = request.query_params.get("customer")
@@ -132,6 +138,8 @@ class StatementViewSet(viewsets.ViewSet):
 
 
 class InvoiceViewSet(viewsets.ViewSet):
+    serializer_class = InvoiceSerializer
+    lookup_value_regex = r"\\d+"
     """Faktura (primesheniya) tafsiloti."""
 
     permission_classes = [IsAuthenticated]
