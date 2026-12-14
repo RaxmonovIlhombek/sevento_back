@@ -45,7 +45,9 @@ def user(db, branch):
 
 @pytest.fixture
 def product(db, branch):
-    unit = Unit.objects.create(code="dona", name="Dona", decimal_places=0)
+    unit, _ = Unit.objects.get_or_create(
+        code="dona", defaults={"name": "Dona", "decimal_places": 0}
+    )
     return Product.objects.create(sku="P-001", name="Test Tovar", unit=unit)
 
 
