@@ -68,8 +68,8 @@ class CustomerCardViewSet(viewsets.ViewSet):
             )
         return Response(data)
 
-    @action(detail=True, methods=["get"], url_path="card")
     @extend_schema(responses=CustomerCardSerializer)
+    @action(detail=True, methods=["get"], url_path="card")
     def card(self, request, pk=None):
         """Mijoz kartochkasi (ism, telefon, manzil, filial, balanslar)."""
         branch_id = request.query_params.get("branch")
@@ -89,6 +89,7 @@ class StatementViewSet(viewsets.ViewSet):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=StatementSerializer)
     def list(self, request):
         """Hisob-kitob yig'indisi (StatementTotals)."""
         customer_id = request.query_params.get("customer")
@@ -112,8 +113,8 @@ class StatementViewSet(viewsets.ViewSet):
         totals = services.compute_statement(customer, branch_id, date_from, date_to)
         return Response(StatementSerializer(totals).data)
 
-    @action(detail=False, methods=["get"], url_path="operations")
     @extend_schema(responses=OperationSerializer(many=True))
+    @action(detail=False, methods=["get"], url_path="operations")
     def operations(self, request):
         """Barcha operatsiyalar xronologik jadvali."""
         customer_id = request.query_params.get("customer")
