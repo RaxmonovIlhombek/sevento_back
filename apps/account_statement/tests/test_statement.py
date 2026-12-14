@@ -117,6 +117,8 @@ def test_compute_statement_formula(db, customer, branch, currency, product, pric
         amount=Decimal("40000"),
         amount_base=Decimal("40000"),
         status=Payment.Status.COMPLETED,
+        document_type="sale",
+        document_id=sale.pk,
         received_by=user,
         received_at=timezone.now(),
     )
