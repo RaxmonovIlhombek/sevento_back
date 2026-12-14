@@ -13,7 +13,7 @@ jobs:
         env:
           POSTGRES_DB: sevento
           POSTGRES_USER: sevento
-          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
         ports:
           - 5432:5432
         options: >-
@@ -33,7 +33,7 @@ jobs:
     env:
       DJANGO_SETTINGS_MODULE: config.settings.test
       DJANGO_SECRET_KEY: ci-secret-key
-      DATABASE_URL: postgres://sevento@127.0.0.1:5432/sevento
+      DATABASE_URL: postgres://sevento:${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/sevento
       REDIS_URL: redis://127.0.0.1:6379/1
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
