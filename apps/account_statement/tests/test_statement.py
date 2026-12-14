@@ -102,7 +102,9 @@ def test_compute_statement_formula(db, customer, branch, currency, product, pric
         cost_base=Decimal("50000"),
     )
 
-    method = PaymentMethod.objects.create(code="cash", name="Naqd", is_cash=True)
+    method, _ = PaymentMethod.objects.get_or_create(
+        code="cash", defaults={"name": "Naqd", "is_cash": True}
+    )
     Payment.objects.create(
         number="PAY-TEST-1",
         branch=branch,
