@@ -6,7 +6,7 @@ x-backend: &backend
   env_file: .env
   environment:
     DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
-    DATABASE_URL: postgres://${POSTGRES_USER:-sevento}:${POSTGRES_PASSWORD:-sevento}@postgres:5432/${POSTGRES_DB:-sevento}
+    DATABASE_URL: postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-sevento}
     REDIS_URL: redis://redis:6379/0
     DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
   volumes:
@@ -23,12 +23,12 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-sevento}
-      POSTGRES_USER: ${POSTGRES_USER:-sevento}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sevento}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sevento} -d ${POSTGRES_DB:-sevento}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?Set POSTGRES_USER in .env} -d ${POSTGRES_DB:-sevento}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -62,7 +62,7 @@ services:
     command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
-      DATABASE_URL: postgres://${POSTGRES_USER:-sevento}:${POSTGRES_PASSWORD:-sevento}@postgres:5432/${POSTGRES_DB:-sevento}
+      DATABASE_URL: postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-sevento}
       REDIS_URL: redis://redis:6379/0
       RUN_MIGRATIONS: "0"
     depends_on:
@@ -76,7 +76,7 @@ services:
        "--scheduler", "django_celery_beat.schedulers:DatabaseScheduler"]
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
-      DATABASE_URL: postgres://${POSTGRES_USER:-sevento}:${POSTGRES_PASSWORD:-sevento}@postgres:5432/${POSTGRES_DB:-sevento}
+      DATABASE_URL: postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-sevento}
       REDIS_URL: redis://redis:6379/0
       RUN_MIGRATIONS: "0"
     depends_on:
