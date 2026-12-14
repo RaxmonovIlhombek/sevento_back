@@ -87,7 +87,7 @@ services:
     build:
       context: ${FRONTEND_DIR:-../sevento_front}
     ports:
-      - "${FRONTEND_PORT:-3000}:80"
+      - "${FRONTEND_PORT:-3000}:8080"
     depends_on:
       - backend
     restart: unless-stopped
