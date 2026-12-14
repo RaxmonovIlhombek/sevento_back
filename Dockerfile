@@ -17,7 +17,11 @@ COPY requirements/ requirements/
 RUN pip install --only-binary :all: -c requirements/constraints.txt -r requirements/prod.txt
 
 RUN groupadd --system app && useradd --system --gid app --home-dir /app --no-create-home app
-COPY --chown=app:app . .
+COPY --chown=app:app apps/ apps/
+COPY --chown=app:app config/ config/
+COPY --chown=app:app core/ core/
+COPY --chown=app:app manage.py .
+COPY --chown=app:app docker/ docker/
 RUN mkdir -p /app/media && chown app:app /app/media
 
 # Statik fayllar (admin, swagger) whitenoise orqali. Build paytida MB kerak emas.
