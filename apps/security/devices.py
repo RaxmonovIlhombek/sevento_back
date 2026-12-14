@@ -8,7 +8,7 @@ _BROWSERS = (
     ("Samsung Internet", re.compile(r"SamsungBrowser/([\d.]+)")),
     ("Firefox", re.compile(r"(?:Firefox|FxiOS)/([\d.]+)")),
     ("Chrome", re.compile(r"(?:Chrome|CriOS)/([\d.]+)")),
-    ("Safari", re.compile(r"Version/([\d.]+).*Safari/")),
+    ("Safari", re.compile(r"Version/([\d.]+)/")),
 )
 
 _OSES = (
@@ -31,7 +31,7 @@ def parse_user_agent(user_agent: str) -> dict[str, str]:
     browser = ""
     for name, pattern in _BROWSERS:
         match = pattern.search(ua)
-        if match:
+        if match and (name != "Safari" or "Safari/" in ua):
             browser = f"{name} {match.group(1).split('.')[0]}"
             break
 
