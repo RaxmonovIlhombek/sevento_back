@@ -1,13 +1,14 @@
 from dataclasses import dataclass
+from typing import ClassVar
 
 from core.events import Event
 
 
 @dataclass(frozen=True, kw_only=True)
 class FulfillmentStatusChanged(Event):
-    name = "fulfillment.status_changed"
-    aggregate_type = "fulfillment"
-    aggregate_id_field = "fulfillment_id"
+    name: ClassVar[str] = "fulfillment.status_changed"
+    aggregate_type: ClassVar[str] = "fulfillment"
+    aggregate_id_field: ClassVar[str] = "fulfillment_id"
 
     fulfillment_id: int
     sale_id: int
