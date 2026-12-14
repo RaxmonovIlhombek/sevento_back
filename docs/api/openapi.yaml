@@ -4,6 +4,101 @@ info:
   version: 1.0.0
   description: Savdo, ombor, nasiya va kassa hisobi tizimi. Endpointlar /api/v1/ ostida.
 paths:
+  /api/v1/account-statement/customers/:
+    get:
+      operationId: account_statement_customers_list
+      description: Mijozlar ro'yxati va mijoz kartochkasi.
+      tags:
+      - account-statement
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerStatementList'
+          description: ''
+  /api/v1/account-statement/customers/{id}/card/:
+    get:
+      operationId: account_statement_customers_card_retrieve
+      description: Mijoz kartochkasi (ism, telefon, manzil, filial, balanslar).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - account-statement
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCard'
+          description: ''
+  /api/v1/account-statement/invoices/{id}/:
+    get:
+      operationId: account_statement_invoices_retrieve
+      description: Savdo fakturasi (Sale va itemlar). JSON yoki PDF (?format=pdf).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - account-statement
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/account-statement/statement/:
+    get:
+      operationId: account_statement_statement_list
+      description: Hisob-kitob yig'indisi (StatementTotals).
+      tags:
+      - account-statement
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Statement'
+          description: ''
+  /api/v1/account-statement/statement/operations/:
+    get:
+      operationId: account_statement_statement_operations_list
+      description: Barcha operatsiyalar xronologik jadvali.
+      tags:
+      - account-statement
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Operation'
+          description: ''
   /api/v1/accounting/accounts/:
     get:
       operationId: accounting_accounts_list
@@ -10724,6 +10819,61 @@ components:
       - promise_amount
       - promise_pay_date
       - tin
+    CustomerCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        tin:
+          type: string
+        primary_branch_id:
+          type: integer
+          nullable: true
+        primary_branch_name:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        total_sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_payments:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_returns:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        outstanding_debt:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        debt_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+      required:
+      - address
+      - debt_base
+      - id
+      - is_active
+      - name
+      - outstanding_debt
+      - phone
+      - primary_branch_id
+      - primary_branch_name
+      - tin
+      - total_payments
+      - total_returns
+      - total_sales
     CustomerDetail:
       type: object
       description: 'Ro''yxat: qarz qoldig''i valyuta kesimida va asosiy valyutada
@@ -10847,6 +10997,33 @@ components:
       - promise_amount
       - promise_pay_date
       - tin
+    CustomerStatementList:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        primary_branch_name:
+          type: string
+          nullable: true
+        outstanding_debt:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        debt_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+      required:
+      - debt_base
+      - id
+      - name
+      - outstanding_debt
+      - phone
+      - primary_branch_name
     CustomerWriteRequest:
       type: object
       properties:
@@ -12359,6 +12536,120 @@ components:
       - incoming_transfers
       - low_stock
       - stock_value
+    Invoice:
+      type: object
+      description: Faktura (primesheniya) — Sale va SaleItem asosida.
+      properties:
+        number:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SaleStatusEnum'
+          readOnly: true
+        branch:
+          type: integer
+          readOnly: true
+        branch_name:
+          type: string
+          readOnly: true
+        seller:
+          type: integer
+          readOnly: true
+        seller_name:
+          type: string
+          readOnly: true
+        customer:
+          type: integer
+          readOnly: true
+          nullable: true
+        customer_name:
+          type: string
+          readOnly: true
+          nullable: true
+        currency:
+          type: integer
+          readOnly: true
+        currency_code:
+          type: string
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+          description: chegirmasiz
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        total_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        paid_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+          description: to'lovlar savdo valyutasida
+        debt_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+          description: nasiya (savdo valyutasida)
+        returned_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleItemInvoice'
+          readOnly: true
+      required:
+      - branch
+      - branch_name
+      - completed_at
+      - currency
+      - currency_code
+      - customer
+      - customer_name
+      - debt_amount
+      - discount_total
+      - due_date
+      - items
+      - note
+      - number
+      - paid_total
+      - returned_total
+      - seller
+      - seller_name
+      - status
+      - subtotal
+      - total
+      - total_base
     Item:
       type: object
       properties:
@@ -13037,6 +13328,57 @@ components:
         * `warning` - Ogohlantirish
         * `error` - Xato
         * `success` - Muvaffaqiyat
+    Operation:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        type:
+          type: string
+        number:
+          type: string
+        info:
+          type: string
+        branch_id:
+          type: integer
+        branch_name:
+          type: string
+        currency_code:
+          type: string
+        debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        balance_after:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        document_type:
+          type: string
+        document_id:
+          type: integer
+          nullable: true
+      required:
+      - balance_after
+      - branch_id
+      - branch_name
+      - credit
+      - currency_code
+      - date
+      - debit
+      - document_id
+      - document_type
+      - id
+      - info
+      - number
+      - type
     PaginatedAccountList:
       type: object
       required:
@@ -16913,6 +17255,54 @@ components:
       - unit_code
       - unit_decimal_places
       - unit_price
+    SaleItemInvoice:
+      type: object
+      properties:
+        position:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        product_sku:
+          type: string
+          readOnly: true
+        unit_code:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+      required:
+      - discount_amount
+      - line_total
+      - position
+      - product
+      - product_name
+      - product_sku
+      - quantity
+      - unit_code
+      - unit_price
     SaleItemWriteRequest:
       type: object
       properties:
@@ -17705,6 +18095,40 @@ components:
         * `negotiation` - Muzokara
         * `won` - Yutildi
         * `lost` - Yo'qotildi
+    Statement:
+      type: object
+      properties:
+        opening_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_payments:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_returns:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        closing_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_debt:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+      required:
+      - closing_balance
+      - opening_balance
+      - total_debt
+      - total_payments
+      - total_returns
+      - total_sales
     Step:
       type: object
       properties:
