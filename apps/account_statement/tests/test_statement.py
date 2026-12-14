@@ -129,3 +129,8 @@ def test_compute_statement_formula(db, customer, branch, currency, product, pric
     assert totals.total_payments == Decimal("40000")
     assert totals.total_returns == Decimal("0")
     assert totals.closing_balance == Decimal("60000")
+
+    operations = services.get_customer_operations(customer, branch.id, from_dt, to_dt)
+    assert [operation.type for operation in operations] == ["PAYMENT", "SALE"]
+    assert operations[0].balance_after == Decimal("-40000")
+    assert operations[1].balance_after == Decimal("60000")
