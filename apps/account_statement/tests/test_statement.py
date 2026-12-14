@@ -23,7 +23,7 @@ def branch(db):
 
 @pytest.fixture
 def currency(db):
-    return Currency.objects.create(code="UZS", name="So'm", decimal_places=0)
+    return Currency.objects.get(code="UZS")
 
 
 @pytest.fixture
