@@ -14,9 +14,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements/ requirements/
-RUN pip install -r requirements/prod.txt
+RUN pip install --only-binary=:all: -r requirements/prod.txt
 
-COPY . .
+RUN groupadd --system app && useradd --system --gid app --home-dir /app --no-create-home app
+COPY --chown=app:app . .
+RUN mkdir -p /app/media && chown app:app /app/media
 
 # Statik fayllar (admin, swagger) whitenoise orqali. Build paytida MB kerak emas.
 RUN DJANGO_SETTINGS_MODULE=config.settings.prod \
@@ -25,6 +27,8 @@ RUN DJANGO_SETTINGS_MODULE=config.settings.prod \
     python manage.py collectstatic --noinput
 
 RUN chmod +x docker/entrypoint.sh
+
+USER app
 
 EXPOSE 8000
 ENTRYPOINT ["docker/entrypoint.sh"]
