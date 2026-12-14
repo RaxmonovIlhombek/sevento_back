@@ -23,7 +23,7 @@ def branch(db):
 
 @pytest.fixture
 def currency(db):
-    return Currency.objects.create(code="UZS", name="So'm", decimal_places=0, rate_to_base=1)
+    return Currency.objects.create(code="UZS", name="So'm", decimal_places=0)
 
 
 @pytest.fixture
@@ -44,9 +44,9 @@ def user(db, branch):
 
 
 @pytest.fixture
-def product(db, branch, currency):
+def product(db, branch):
     unit = Unit.objects.create(code="dona", name="Dona", decimal_places=0)
-    return Product.objects.create(sku="P-001", name="Test Tovar", unit=unit, currency=currency)
+    return Product.objects.create(sku="P-001", name="Test Tovar", unit=unit)
 
 
 def test_operation_number_unique_and_sequential(db):
@@ -54,7 +54,7 @@ def test_operation_number_unique_and_sequential(db):
     n1 = OperationNumber.next_number("PR")
     n2 = OperationNumber.next_number("PR")
     n3 = OperationNumber.next_number("PAY")
-    assert n1 == f"{timezone.localdate().year}-000001" or n1.endswith("-000001")
+    assert n1.endswith("-000001")
     assert n2.endswith("-000002")
     assert n3.endswith("-000001")
     assert n1 != n2 != n3
@@ -66,7 +66,6 @@ def test_compute_statement_formula(db, customer, branch, currency, product, user
     from_dt = today - timedelta(days=2)
     to_dt = today
 
-    # Sotuv +100 000
     sale = Sale.objects.create(
         number="S-TEST-1",
         branch=branch,
@@ -93,7 +92,6 @@ def test_compute_statement_formula(db, customer, branch, currency, product, user
         line_total=Decimal("100000"),
     )
 
-    # To'lov -40 000
     method = PaymentMethod.objects.create(code="cash", name="Naqd", is_cash=True)
     Payment.objects.create(
         number="PAY-TEST-1",
@@ -116,4 +114,4 @@ def test_compute_statement_formula(db, customer, branch, currency, product, user
     assert totals.total_sales == Decimal("100000")
     assert totals.total_payments == Decimal("40000")
     assert totals.total_returns == Decimal("0")
-    assert totals.closing_balance == Decimal("60000")  # 0 + 100000 - 40000 - 0
+    assert totals.closing_balance == Decimal("60000")
