@@ -1,5 +1,4 @@
 import base64
-import hashlib
 import hmac
 import os
 import struct
@@ -25,7 +24,7 @@ def verify_totp(secret, code, window=1, step=30, digits=6):
         for offset in range(-window, window + 1):
             counter = now + offset
             msg = struct.pack(">Q", counter)
-            h = hmac.new(key, msg, hashlib.sha1).digest()  # NOSONAR(S4790): TOTP uses keyed HMAC-SHA1 per RFC 6238.
+            h = hmac.digest(key, msg, "sha1")
             o = h[-1] & 0x0F
             val = (struct.unpack(">I", h[o : o + 4])[0] & 0x7FFFFFFF) % (10**digits)
             if f"{val:0{digits}d}" == code:
