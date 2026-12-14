@@ -39,9 +39,10 @@ def _parse_date(value, fallback: date) -> date:
 
 
 class CustomerCardViewSet(viewsets.ViewSet):
-    serializer_class = CustomerStatementListSerializer
-    lookup_value_regex = r"\\d+"
     """Mijozlar ro'yxati va mijoz kartochkasi."""
+
+    serializer_class = CustomerStatementListSerializer
+    lookup_value_regex = r"\d+"
 
     permission_classes = [IsAuthenticated]
 
@@ -138,9 +139,10 @@ class StatementViewSet(viewsets.ViewSet):
 
 
 class InvoiceViewSet(viewsets.ViewSet):
-    serializer_class = InvoiceSerializer
-    lookup_value_regex = r"\\d+"
     """Faktura (primesheniya) tafsiloti."""
+
+    serializer_class = InvoiceSerializer
+    lookup_value_regex = r"\d+"
 
     permission_classes = [IsAuthenticated]
 
