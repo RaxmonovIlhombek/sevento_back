@@ -8,7 +8,7 @@ _BROWSERS = (
     ("Samsung Internet", re.compile(r"SamsungBrowser/([\d.]+)")),
     ("Firefox", re.compile(r"(?:Firefox|FxiOS)/([\d.]+)")),
     ("Chrome", re.compile(r"(?:Chrome|CriOS)/([\d.]+)")),
-    ("Safari", re.compile(r"Version/([\d.]+)/")),
+    ("Safari", re.compile(r"Version/([\d.]+)")),
 )
 
 _OSES = (
