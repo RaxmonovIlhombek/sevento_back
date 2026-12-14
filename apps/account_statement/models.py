@@ -15,7 +15,7 @@ modellardan birlashtirilgan (union) sifatida qaytariladi.
 """
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from core.models import TimeStampedModel
@@ -46,7 +46,7 @@ class OperationNumber(TimeStampedModel):
     def next_number(cls, prefix: str) -> str:
         """Ketma-ket raqamni ayirib olish (parallel-xavfli)."""
         year = timezone.localdate().year
-        with models.transaction.atomic():
+        with transaction.atomic():
             row = cls.objects.select_for_update().filter(prefix=prefix, year=year).first()
             if row is None:
                 row = cls.objects.create(prefix=prefix, year=year, last_number=1)
